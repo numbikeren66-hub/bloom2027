@@ -59,6 +59,8 @@ function timeLeft(){const s=Math.max(0,Math.floor((NEWYEAR-Date.now())/1000));re
 function countdown(){return `<div id="count" role="timer" aria-label="Temps restant avant 2027"><div class="cd-t">Plus que…</div><div class="cd">${timeLeft().map((v,i)=>`<div><b id="cd${i}">${String(v).padStart(2,'0')}</b><span>${['jours','heures','minutes','secondes'][i]}</span></div>`).join('')}</div><div class="cd-t">avant 2027 ✨</div></div>`}
 setInterval(()=>{if(!$('#count'))return;if(Date.now()>=NEWYEAR){newDay();refresh();return}
  timeLeft().forEach((v,i)=>{const e=$('#cd'+i),t=String(v).padStart(2,'0');if(e&&e.textContent!==t){e.textContent=t;e.classList.remove('tic');void e.offsetWidth;e.classList.add('tic')}})},1000);
+function calLink(d,item){const[h,m]=item.time.split(':').map(Number),a=pd(d);a.setHours(h,m,0,0);const b=new Date(a.getTime()+18e5),p=n=>String(n).padStart(2,'0'),f=x=>iso(x).replace(/-/g,'')+'T'+p(x.getHours())+p(x.getMinutes())+'00';
+ return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:item.text,dates:f(a)+'/'+f(b),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:'Rappel depuis BLOOM 2027'})}
 const V={};
 V.home=()=>{const total=overall(),pct=Math.round(total/2555*1000)/10,active=P.reduce((a,_,i)=>a+goals(i).filter(g=>!g.done).length,0),left=Math.round((pd('2027-01-01')-pd(today))/864e5);
 return hero('Ton 2027 — Fleuris avec intention',left>0?countdown():'Aujourd’hui est une page blanche. ✨','🌸')+
@@ -78,7 +80,7 @@ ${sel<'2027-01-01'?'<p class="muted">Jour d’échauffement : il compte pour les
 <div class="card sunbg ring">${ring(Math.round(n/7*100),'Complétion du jour')}<div><b>${n} habitude${n>1?'s':''} sur 7</b><div class="hand">${QUOTES[pd(sel).getDate()%7]}</div></div></div>
 <div class="card tape"><h2>Habitudes du jour 🌷</h2>${sel>today?'<p class="muted">Tu pourras les cocher le jour venu.</p>':''}${habitRows(sel)}</div>
 <div class="card pinkbg"><h2>Mes 3 priorités ⭐</h2>${[0,1,2].map(i=>`<div class="row ${top[i]?.done?'done':''}"><button class="box ${top[i]?.done?'on':''}" data-a="top" data-i="${i}" aria-label="Priorité ${i+1} terminée">${top[i]?.done?'✓':''}</button><input type="text" id="top${i}" data-top="${i}" value="${esc(top[i]?.t)}" placeholder="Priorité ${i+1}"></div>`).join('')}</div>
-<div class="card tape"><h2>Emploi du temps 🕒</h2>${(x.sched||[]).map(s=>`<div class="row item"><b>${esc(s.time)||'—'}</b><span class="grow">${esc(s.text)}</span><button class="ico" data-a="delDay" data-k="sched" data-id="${s.id}" aria-label="Supprimer">✕</button></div>`).join('')}
+<div class="card tape"><h2>Emploi du temps 🕒</h2>${(x.sched||[]).map(s=>`<div class="row item"><b>${esc(s.time)||'—'}</b><span class="grow">${esc(s.text)}</span><button class="ico" data-a="delDay" data-k="sched" data-id="${s.id}" aria-label="Supprimer">✕</button></div>${s.time?`<a class="remind" href="${esc(calLink(sel,s))}" target="_blank" rel="noopener">🔔 Me rappeler</a>`:'<p class="muted" style="margin:0">Ajoute une heure pour activer le rappel.</p>'}`).join('')}
 <form data-f="sched"><div class="row"><input type="time" name="time" style="width:128px" aria-label="Heure"><input name="text" class="grow" placeholder="Qu’as-tu prévu ?" required aria-label="Activité prévue"></div><button class="pri">+ Ajouter au programme</button></form></div>
 <div class="card sunbg"><h2>Suivi de lecture 📚</h2>${(x.reading||[]).map(s=>`<div class="row item"><span class="grow">${esc(s.book)}<br><b>${s.pages} pages</b></span><button class="ico" data-a="delDay" data-k="reading" data-id="${s.id}" aria-label="Supprimer">✕</button></div>`).join('')}
 <form data-f="reading"><div class="row"><input name="book" class="grow" placeholder="Titre du livre" required aria-label="Titre du livre"><input name="pages" type="number" min="1" inputmode="numeric" placeholder="Pages" style="width:96px" required aria-label="Pages"></div><button class="pri">+ Noter la lecture</button></form></div>
@@ -255,6 +257,7 @@ async function startSW(){if(!('serviceWorker' in navigator))return;
  try{persisted=await navigator.storage.persisted()||await navigator.storage.persist()}catch(e){}})();
 
 document.head.insertAdjacentHTML('beforeend',`<style>
+a.remind{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 0 10px;border-radius:99px;background:#F9E7A0;border:2px solid #FFD34E;color:#49383D;font-weight:800;text-decoration:none}
 #count{margin-top:12px;position:relative}.cd-t{font:600 21px Caveat,cursive}
 .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0}
 .cd div{background:#FFF9F2;border:2px solid #fff;border-bottom:5px solid #F27F91;border-radius:18px;padding:9px 2px;text-align:center;box-shadow:0 5px 12px #f27f9135}
