@@ -62,7 +62,6 @@ return hero('Ton 2027 — Fleuris avec intention',left>0?`Plus que ${left} jour$
 <div class="card pinkbg ring">${ring(pct,'Progrès annuel')}<div><h3 style="margin:0">Progrès annuel</h3><div class="muted">${total} sur 2 555 habitudes cochées en 2027</div></div></div>
 <div class="stats"><div class="stat"><b>${total}</b>habitudes en 2027</div><div class="stat"><b>${active}</b>objectifs actifs</div><div class="stat"><b>${streak(x=>count(x)>0)}</b>jours de suite 🔥</div></div>
 <div class="card tape"><h2>Notes de vision ✨</h2>${P.map((p,i)=>`<button class="pill" data-a="pillar" data-i="${i}" style="border-left:10px solid ${p.c}"><span style="font-size:22px">${p.e}</span><span class="grow">${p.s}<br><span class="hand">${esc(get('core').visions?.[i]||'Écris ton rêve…')}</span></span></button>`).join('')}</div>
-${Object.keys(docs).length&&(!lastBackup()||add(lastBackup(),7)<=today)?'<div class="card sunbg">💾 <b>Pense à sauvegarder tes données.</b><button class="pri" data-a="settings" style="width:100%;margin-top:8px">Sauvegarder maintenant</button></div>':''}
 <p class="hand" style="text-align:center">✿ La régularité compte plus que la perfection ✿</p>`};
 
 function habitRows(d){const x=day(d),future=d>today;return H.map(([n],i)=>{const on=x.h?.[i];return `<div class="check ${on?'on':''}"><button class="box" data-a="habit" data-i="${i}" role="checkbox" aria-checked="${!!on}" aria-label="${n}" ${future?'disabled':''}>${on?'✓':''}</button><div class="grow" style="flex:1;min-width:0"><b>${n}</b><div class="dots" aria-label="7 derniers jours">${[6,5,4,3,2,1,0].map(k=>`<i class="${day(add(d,-k)).h?.[i]?'on':''}"></i>`).join('')}</div></div><button class="streak" data-a="history" data-i="${i}" aria-label="Historique : ${n}">🔥 ${hs(i)}</button></div>`}).join('')}
@@ -147,6 +146,10 @@ ${standalone()?'':installEvt?'<button class="pri" data-a="install" style="width:
 <label for="paste">…ou coller le texte d’une sauvegarde</label><textarea id="paste"></textarea><button data-a="importText">Importer le texte collé</button>
 ${safety?'<h3>Annuler</h3><button data-a="undo">↩ Revenir à avant le dernier import ou effacement</button>':''}
 <h3>Réinitialiser</h3><button data-a="askReset">Tout effacer…</button>`;
+const weeklySheet=()=>`<h2>C’est le moment de sauvegarder 💾</h2><p>Touche le bouton, choisis <b>Drive</b>, puis confirme.</p><p class="muted">Dernière sauvegarde : ${lastBackup()?nice(lastBackup()):'jamais'}</p><button class="pri" data-a="share" style="width:100%">📤 Sauvegarder dans Drive</button><button data-a="export" style="width:100%;margin-top:8px">⬇ Télécharger à la place</button><button data-a="later" style="width:100%;margin-top:8px">Plus tard</button>`;
+function weeklyCheck(){let later=null;try{later=localStorage.getItem('bloomLater')}catch(e){}
+ if(sheet||later===today||!Object.keys(docs).length)return;const l=lastBackup();if(!l||add(l,7)<=today)showSheet(weeklySheet)}
+function snooze(){try{localStorage.setItem('bloomLater',today)}catch(e){}}
 function ask(title,fields,done){showSheet(()=>`<h2>${title}</h2><form data-f="ask">${fields}<button class="pri" style="width:100%;margin-top:12px">Enregistrer</button></form>`);ask.done=done}
 function confirmBox(text,yes){showSheet(()=>`<h2>Tu confirmes ?</h2><p>${text}</p><button class="pri" data-a="yes" style="width:100%">Oui, continuer</button>`);confirmBox.yes=yes}
 
@@ -158,7 +161,7 @@ function toast(t){const e=$('#toast');e.innerHTML=`<div>${esc(t)}</div>`;clearTi
 function sparkle(x,y,n){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spark';s.textContent=['✿','★','✦','🌼'][i%4];s.style.cssText=`left:${x}px;top:${y}px;color:${i%2?'#F27F91':'#e8a800'};--x:${(Math.random()-.5)*220}px;--y:${(Math.random()-.8)*200}px`;document.body.append(s);setTimeout(()=>s.remove(),1000)}}
 
 const backupText=()=>JSON.stringify({app:'BLOOM2027',version:1,exported:new Date().toISOString(),docs},null,1);
-function backedUp(){try{localStorage.setItem('bloomLastBackup',today)}catch(e){}}
+function backedUp(){try{localStorage.setItem('bloomLastBackup',today)}catch(e){}if(sheet===weeklySheet)sheet=null}
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download='bloom2027-backup-'+today+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);backedUp();toast('Sauvegarde dans Téléchargements 💾');drawSheet()}
 async function shareData(){const file=new File([backupText()],'bloom2027-backup-'+today+'.txt',{type:'text/plain'});
  if(!navigator.canShare?.({files:[file]})){toast('Partage indisponible : utilise Télécharger');return}
@@ -169,15 +172,16 @@ function replaceAll(n){const t=Date.now();safety=JSON.parse(JSON.stringify(docs)
 
 const editWeek=fn=>edit('w-'+week.slice(0,4),y=>{const w=y[week]??={};w.tasks??=[];fn(w)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,id}=b.dataset,i=+b.dataset.i;
-if(a==='backdrop'){if(e.target===b){sheet=null;drawSheet()}return}
+if(a==='backdrop'){if(e.target===b){if(sheet===weeklySheet)snooze();sheet=null;drawSheet()}return}
 if(a==='nav'){view=k;sheet=null;if(k==='today')sel=today;render();drawSheet();scrollTo(0,0);enter();return}
-if(a==='close'){sheet=null;refresh();return}
+if(a==='close'){if(sheet===weeklySheet)snooze();sheet=null;refresh();return}
 if(a==='pillar'){showSheet(pillarSheet(i));return}
 if(a==='history'){showSheet(historySheet(i));return}
 if(a==='cal'){const d=pd(calM+'-01');d.setMonth(d.getMonth()+ +k);calM=iso(d).slice(0,7);drawSheet();return}
 if(a==='settings'){note='';showSheet(settings);return}
 if(a==='export'){exportData();return}
 if(a==='share'){shareData();return}
+if(a==='later'){snooze();sheet=null;refresh();return}
 if(a==='undo'){const old=safety;confirmBox('Revenir à l’état d’avant le dernier import ou effacement ?',()=>{replaceAll(old);toast('Données rétablies 🌸')});return}
 if(a==='install'){installEvt.prompt();installEvt=null;sheet=null;drawSheet();return}
 if(a==='update'){updating=true;reg.waiting?.postMessage('skip');return}
@@ -229,7 +233,7 @@ else if(k==='core'){const[a,b]=p.split('.');edit('core',c=>{if(b===undefined)c[a
 document.addEventListener('change',e=>{if(e.target.dataset.proj&&+e.target.value===100){toast('Projet terminé ! 🎉');const r=e.target.getBoundingClientRect();sparkle(r.right-20,r.y,24)}
 if(e.target.id==='imp'&&e.target.files[0])e.target.files[0].text().then(importData)});
 function newDay(){const n=iso(new Date());if(n!==today){if(sel===today)sel=n;today=n;week=monday(n);month=n.slice(0,7);refresh()}}
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&db){await load();newDay();if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))refresh()}});setInterval(newDay,60000);
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&db){await load();newDay();weeklyCheck();if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))refresh()}});setInterval(newDay,60000);
 $('#petals').innerHTML=Array.from({length:10},(_,i)=>`<span style="left:${i*10+3}%;font-size:${12+i%3*5}px;color:${i%2?'#F27F91':'#FFD34E'};animation-duration:${9+i%4*3}s;animation-delay:${i*1.3}s">${['✿','★','❀','✦'][i%4]}</span>`).join('');
 let updating=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(sheet)drawSheet()});
@@ -242,5 +246,5 @@ async function startSW(){if(!('serviceWorker' in navigator))return;
  if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate();watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
  await navigator.serviceWorker.ready;offlineReady=true;if(sheet)drawSheet()}
 (async()=>{try{db=await openDB();await load()}catch(e){$('#app').innerHTML='<div class="hero"><h1>Stockage indisponible</h1><p>Ouvre BLOOM dans Chrome, hors navigation privée, puis réessaie.</p></div>';return}
- render();enter();startSW().catch(()=>{});
+ render();enter();weeklyCheck();startSW().catch(()=>{});
  try{persisted=await navigator.storage.persisted()||await navigator.storage.persist()}catch(e){}})();
