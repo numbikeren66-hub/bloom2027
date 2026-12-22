@@ -1,5 +1,5 @@
 /* Change VERSION whenever any file changes. This never touches IndexedDB (your data). */
-const VERSION = 'bloom-v2';
+const VERSION = 'bloom-v3';
 const FILES = ['./','index.html','styles.css','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@500;700;800&family=Caveat:wght@600&display=swap';
 

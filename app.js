@@ -50,13 +50,18 @@ function wheel(){const pt=(a,r)=>[(180+r*Math.cos(a)).toFixed(1),(180+r*Math.sin
  return `<svg class="wheel" viewBox="0 0 360 360" role="group" aria-label="Roue de vision">${P.map((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/7-Math.PI/7,b=a+2*Math.PI/7,m=(a+b)/2;const[x,y]=pt(m,112).split(' ').map(Number);
  return `<g data-a="pillar" data-i="${i}" role="button" tabindex="0" aria-label="${p.n}"><path d="M${pt(a,58)}L${pt(a,150)}Q${pt(m,195)} ${pt(b,150)}L${pt(b,58)}A58 58 0 0 0 ${pt(a,58)}Z" fill="${p.c}" stroke="#FFF9F2" stroke-width="6" stroke-linejoin="round"/><text x="${x}" y="${y-8}" text-anchor="middle" font-size="27">${p.e}</text><text x="${x}" y="${y+15}" text-anchor="middle" font-size="13" font-weight="800" fill="#49383D">${p.s}</text><text x="${x}" y="${y+29}" text-anchor="middle" font-size="11" font-weight="700" fill="#49383D">${pillarPct(i)}%</text></g>`}).join('')}<circle cx="180" cy="180" r="50" fill="#FFD34E" stroke="#fff" stroke-width="6"/><text x="180" y="177" text-anchor="middle" style="font:700 17px Fraunces,serif;fill:#49383D">Mon 2027</text><text x="180" y="197" text-anchor="middle" style="font:600 17px Caveat,cursive;fill:#49383D">✿ fleurir ✿</text></svg>`}
 
-const hero=(t,s,d='🌼')=>`<div class="hero"><span class="deco" aria-hidden="true">${d}</span><h1>${t}</h1><p>${s}</p></div>`;
+const hero=(t,s,d='🌼')=>`<div class="hero"><span class="deco" aria-hidden="true">${d}</span><h1>${t}</h1>${s.startsWith('<div')?s:`<p>${s}</p>`}</div>`;
 const tabs=(cur,list,a)=>`<div class="tabs">${list.map(([k,l])=>`<button data-a="${a}" data-k="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
 const field=(k,path,label,val,ph='')=>`<label for="${path}">${label}</label><textarea id="${path}" data-k="${k}" data-p="${path}" placeholder="${ph}">${esc(val)}</textarea>`;
 
+const NEWYEAR=new Date(2027,0,1).getTime();
+function timeLeft(){const s=Math.max(0,Math.floor((NEWYEAR-Date.now())/1000));return[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]}
+function countdown(){return `<div id="count" role="timer" aria-label="Temps restant avant 2027"><div class="cd-t">Plus que…</div><div class="cd">${timeLeft().map((v,i)=>`<div><b id="cd${i}">${String(v).padStart(2,'0')}</b><span>${['jours','heures','minutes','secondes'][i]}</span></div>`).join('')}</div><div class="cd-t">avant 2027 ✨</div></div>`}
+setInterval(()=>{if(!$('#count'))return;if(Date.now()>=NEWYEAR){newDay();refresh();return}
+ timeLeft().forEach((v,i)=>{const e=$('#cd'+i),t=String(v).padStart(2,'0');if(e&&e.textContent!==t){e.textContent=t;e.classList.remove('tic');void e.offsetWidth;e.classList.add('tic')}})},1000);
 const V={};
 V.home=()=>{const total=overall(),pct=Math.round(total/2555*1000)/10,active=P.reduce((a,_,i)=>a+goals(i).filter(g=>!g.done).length,0),left=Math.round((pd('2027-01-01')-pd(today))/864e5);
-return hero('Ton 2027 — Fleuris avec intention',left>0?`Plus que ${left} jour${left>1?'s':''} avant le début de ton année. ✨`:'Aujourd’hui est une page blanche. ✨','🌸')+
+return hero('Ton 2027 — Fleuris avec intention',left>0?countdown():'Aujourd’hui est une page blanche. ✨','🌸')+
 `<div class="card tape sunbg"><label for="statement">Ma déclaration ♡</label><textarea id="statement" class="hand" rows="5" data-k="core" data-p="statement">${esc(get('core').statement??'Je grandis avec foi, courage et joie. Je prends soin de mes rêves, un jour à la fois, avec douceur.')}</textarea></div>
 <div class="card"><h2>Ma roue de vision ✿</h2>${wheel()}<p class="muted" style="text-align:center;margin:6px 0 0">Touche un pétale pour ouvrir ce pilier.</p></div>
 <div class="card pinkbg ring">${ring(pct,'Progrès annuel')}<div><h3 style="margin:0">Progrès annuel</h3><div class="muted">${total} sur 2 555 habitudes cochées en 2027</div></div></div>
@@ -248,3 +253,12 @@ async function startSW(){if(!('serviceWorker' in navigator))return;
 (async()=>{try{db=await openDB();await load()}catch(e){$('#app').innerHTML='<div class="hero"><h1>Stockage indisponible</h1><p>Ouvre BLOOM dans Chrome, hors navigation privée, puis réessaie.</p></div>';return}
  render();enter();weeklyCheck();startSW().catch(()=>{});
  try{persisted=await navigator.storage.persisted()||await navigator.storage.persist()}catch(e){}})();
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+#count{margin-top:12px;position:relative}.cd-t{font:600 21px Caveat,cursive}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0}
+.cd div{background:#FFF9F2;border:2px solid #fff;border-bottom:5px solid #F27F91;border-radius:18px;padding:9px 2px;text-align:center;box-shadow:0 5px 12px #f27f9135}
+.cd div:nth-child(even){background:#F9E7A0;border-bottom-color:#FFD34E}
+.cd b{display:block;font:700 27px Fraunces,serif;font-variant-numeric:tabular-nums}.cd span{font-size:11px;font-weight:800}
+.cd b.tic{animation:tic .4s}@keyframes tic{from{transform:translateY(-6px);opacity:.3}}
+</style>`);
