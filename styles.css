@@ -1,22 +1,22 @@
-:root{color-scheme:light;--baby:#F7C6D9;--blush:#FCE4EC;--butter:#F9E7A0;--sun:#FFD34E;--coral:#F27F91;--cream:#FFF9F2;--ink:#49383D}
+:root{color-scheme:light;--baby:#F7C6D9;--blush:#FCE4EC;--butter:#F9E7A0;--sun:#FFD34E;--coral:#F27F91;--cream:#FFF9F2;--ink:#49383D;--deep:#c9485f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--cream)}
-body{margin:0;color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;background:radial-gradient(#F7C6D9 1.3px,transparent 1.6px) 0 0/22px 22px,var(--cream);overflow-x:hidden}
+body{margin:0;color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;background:radial-gradient(var(--baby) 1.3px,transparent 1.6px) 0 0/22px 22px,var(--cream);overflow-x:hidden}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.15}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{max-width:520px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom));min-height:100vh}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:env(safe-area-inset-top)}
 .logo{font:700 20px Fraunces,serif}.logo small{display:block;font:600 16px Caveat,cursive}
-.hero{margin:12px 0;padding:22px 18px;border-radius:30px;background:linear-gradient(135deg,var(--baby),var(--blush) 45%,var(--butter) 80%,var(--sun));position:relative;overflow:hidden;box-shadow:0 8px 24px #f27f9130}
+.hero{margin:12px 0;padding:22px 18px;border-radius:30px;background:linear-gradient(135deg,var(--baby),var(--blush) 45%,var(--butter) 80%,var(--sun));position:relative;overflow:hidden;box-shadow:0 8px 24px color-mix(in srgb,var(--coral) 19%,transparent)}
 .hero h1{font-size:29px;position:relative;padding-right:34px}.hero p{margin:8px 0 0;position:relative}
 .hero .deco{position:absolute;right:-8px;top:-8px;font-size:54px;opacity:.55;transform:rotate(12deg)}
-.card{background:#fff;border:2px solid var(--blush);border-radius:24px;padding:16px;margin:16px 0;position:relative;box-shadow:0 5px 16px #49383d12}
-.card.tape::before{content:"";position:absolute;top:-9px;left:28px;width:74px;height:18px;background:repeating-linear-gradient(45deg,#ffd34ecc 0 7px,#f9e7a0cc 7px 14px);transform:rotate(-3deg);border-radius:2px}
+.card{background:#fff;border:2px solid var(--blush);border-radius:24px;padding:16px;margin:16px 0;position:relative;box-shadow:0 5px 16px color-mix(in srgb,var(--ink) 7%,transparent)}
+.card.tape::before{content:"";position:absolute;top:-9px;left:28px;width:74px;height:18px;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--sun) 80%,transparent) 0 7px,color-mix(in srgb,var(--butter) 80%,transparent) 7px 14px);transform:rotate(-3deg);border-radius:2px}
 .card.pinkbg{background:linear-gradient(140deg,var(--blush),#fff)}.card.sunbg{background:linear-gradient(140deg,var(--butter),#fff)}
 h2{font-size:21px;margin-bottom:10px}h3{font-size:17px;margin:12px 0 6px}
 .hand{font:600 21px/1.2 Caveat,cursive}
 button{font:800 15px Nunito,sans-serif;color:var(--ink);min-height:46px;border:0;border-radius:99px;padding:8px 18px;background:var(--blush);cursor:pointer}
-button.pri{background:linear-gradient(120deg,var(--sun),var(--coral));box-shadow:0 4px 12px #f27f9150}
+button.pri{background:linear-gradient(120deg,var(--sun),var(--coral));box-shadow:0 4px 12px color-mix(in srgb,var(--coral) 31%,transparent)}
 button.ico{min-width:44px;width:44px;padding:0;flex:none}
 button:active{transform:scale(.95)}
 input,textarea,select{font:500 16px Nunito,sans-serif;color:var(--ink);background:var(--cream);border:2px solid var(--baby);border-radius:16px;padding:11px 12px;width:100%;min-width:0}
@@ -45,13 +45,13 @@ label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
 .item{border-top:2px dashed var(--baby);padding:10px 0}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.months b{font-size:13px}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.heat i{aspect-ratio:1;border-radius:3px;background:var(--blush)}
-.heat i.l1{background:var(--butter)}.heat i.l2{background:var(--sun)}.heat i.l3{background:var(--coral)}.heat i.l4{background:#c9485f}.heat i.x{background:none}
+.heat i.l1{background:var(--butter)}.heat i.l2{background:var(--sun)}.heat i.l3{background:var(--coral)}.heat i.l4{background:var(--deep)}.heat i.x{background:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}.cal span{padding:8px 0;border-radius:10px;background:var(--cream)}.cal span.on{background:var(--coral);font-weight:800}.cal span.x{background:none}
 .chart{width:100%;display:block}.chart text{font:700 10px Nunito,sans-serif;fill:var(--ink)}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:3px solid var(--baby);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;max-width:104px;background:none;padding:4px 0;font-size:10px;border-radius:18px;min-height:56px}
 nav button span{display:block;font-size:21px;line-height:1.2}nav button.on{background:linear-gradient(135deg,var(--butter),var(--baby))}
-.sheet{position:fixed;inset:0;background:#49383d66;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 40%,transparent);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--cream);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:30px 30px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}.sheet.new>div{animation:up .35s}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 #toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:20;text-align:center;pointer-events:none}
@@ -79,7 +79,7 @@ nav button span{display:block;font-size:21px;line-height:1.2}nav button.on{backg
 @keyframes wide{from{width:0}}
 .enter .stat{animation:pop .6s backwards .2s}
 .streak{animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 6px #ffd34e55}}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--sun) 33%,transparent)}}
 nav button.on span{animation:bounce .6s}
 @keyframes bounce{35%{transform:translateY(-10px) scale(1.2)}70%{transform:translateY(2px)}}
 button.pri{background-size:200% 100%;background-image:linear-gradient(110deg,var(--sun),var(--coral),var(--sun));animation:shine 4s linear infinite}
